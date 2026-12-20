@@ -22,11 +22,11 @@ route()
 // Горизонтальным движением пальца можно трясти шар. Вертикальный
 // жест остаётся браузеру для прокрутки страницы.
 function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},activity=()=>{}}){
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+
   let hold=null,sample=null,lastImpulse=-Infinity
   const measure=e=>({x:e.clientX,y:e.clientY,time:e.timeStamp})
   function grip(){
-    if(!hold||hold.gripped||reduced.matches||!model())return
+    if(!hold||hold.gripped||!model())return
     hold.gripped=true
     model().shake({grip:true})
   }
@@ -62,7 +62,7 @@ function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},act
       if(!hold.moved)return
       grip()
     }else if(e.buttons||e.pointerType!=='mouse')return
-    if(reduced.matches||!model())return
+    if(!model())return
     if(!sample){sample=measure(e);return}
     if(e.timeStamp-lastImpulse<55)return
     const dt=e.timeStamp-sample.time
@@ -95,7 +95,7 @@ function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},act
 const shelf=document.querySelector('.scene')
 const slides=Array.from(shelf.querySelectorAll('[data-subject]'))
 const dots=Array.from(document.querySelectorAll('.dots button'))
-const motion=matchMedia('(prefers-reduced-motion: reduce)')
+
 const slots=['friends','puppy','house']
 const models=new Map()
 let current=1, busy=false,hold=false,timer,visible=false,pending=null,failed=false
@@ -106,11 +106,11 @@ const cycle=n=>(n+slides.length)%slides.length
 function schedule(delay=autoDelay){
   clearTimeout(timer)
   if(document.hidden||!visible||hold||busy||keyboardFocus)return
-  if(opening&&!motion.matches)shake()
+  if(opening)shake()
   timer=setTimeout(()=>switchTo(cycle(current+1),true),delay)
 }
 function shake(){
-  if(motion.matches||busy)return
+  if(busy)return
   opening=false
   const slide=slides[current]
   if(models.has(slide))models.get(slide).shake()
@@ -137,7 +137,7 @@ async function switchTo(next,auto=false){
     el.classList.add(slots[cycle(i-current+1)])
   })
   label()
-  if(!motion.matches&&typeof slides[0].animate==='function'){
+  if(typeof slides[0].animate==='function'){
     const after=slides.map(el=>el.getBoundingClientRect())
     const moves=slides.map((el,i)=>{
       const from=before[i],to=after[i]
@@ -197,7 +197,7 @@ document.addEventListener('pointerdown',e=>{
 },true)
 document.addEventListener('keydown',()=>{touchFocus=false},true)
 document.querySelector('.shake').onclick=()=>{shake();schedule(manualDelay)}
-motion.addEventListener('change',()=>schedule())
+
 document.addEventListener('visibilitychange',()=>schedule())
 window.addEventListener('pageshow',e=>{if(e.persisted)schedule()})
 new IntersectionObserver(([entry])=>{

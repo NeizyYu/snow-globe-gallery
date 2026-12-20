@@ -69,7 +69,7 @@ function createSession(){
 const $=selector=>document.querySelector(selector)
 const session=createSession()
 const root=$('.photo')
-const mobile=matchMedia('(max-aspect-ratio:1/1)')
+const mobile=matchMedia('(max-width:600px), (max-aspect-ratio:1/1)')
 const states=['upload','processing','position','contour','globe','card','preview','done']
 const globe=$('.puppy')
 const photo=$('.subject')
@@ -686,7 +686,7 @@ function syncGlobe(){
 document.querySelector('.shake').onclick=()=>shakeGlobe(activeGlobe)
 transform()
 function shakeGlobe(globe){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+
   if(globe.classList.contains('live'))return scene3D.shake()
   if(!sceneFailed&&!scene3D){
     pendingShake=true
@@ -698,7 +698,7 @@ function shakeGlobe(globe){
   snow.className='flurry'
   globe.append(snow)
   // Слои разной резкости из макета проходят верхнюю точку вместе.
-  const layers=matchMedia('(max-aspect-ratio:1/1)').matches?1:3
+  const layers=matchMedia('(max-width:600px), (max-aspect-ratio:1/1)').matches?1:3
   for(let i=0;i<layers;i++){
     const layer=document.createElement('div')
     layer.className=layers===1?'mobile-snow':'snow-'+i
@@ -716,11 +716,11 @@ function shakeGlobe(globe){
 // Горизонтальным движением пальца можно трясти шар. Вертикальный
 // жест остаётся браузеру для прокрутки страницы.
 function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},activity=()=>{}}){
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+
   let hold=null,sample=null,lastImpulse=-Infinity
   const measure=e=>({x:e.clientX,y:e.clientY,time:e.timeStamp})
   function grip(){
-    if(!hold||hold.gripped||reduced.matches||!model())return
+    if(!hold||hold.gripped||!model())return
     hold.gripped=true
     model().shake({grip:true})
   }
@@ -756,7 +756,7 @@ function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},act
       if(!hold.moved)return
       grip()
     }else if(e.buttons||e.pointerType!=='mouse')return
-    if(reduced.matches||!model())return
+    if(!model())return
     if(!sample){sample=measure(e);return}
     if(e.timeStamp-lastImpulse<55)return
     const dt=e.timeStamp-sample.time
@@ -790,7 +790,7 @@ const catalog={"bases":["24c250b55f391a55.png","56b95be94d614a37.png","038ba73d4
 {"name":"Встреча в городе","fields":["С Новым годом!","За новые встречи и старую дружбу!","Обнимаю, Саша"]},
 {"name":"Золотая полночь","fields":["Полночь / 31 декабря","2027","С Новым годом!"]},
 {"name":"Первый снег","fields":["Для Маши","С Новым годом!","Больше времени для тех, кто рядом.","С любовью, Лена"]},
-{"name":"На весь год","fields":["31.12 / 01.01","С Новым годом!","Пусть везёт весь год"]}],"layouts":[{"w":1080,"h":1350,"bg":"linear-gradient(180deg, rgba(6, 19, 38, 0.6) 0%, rgba(23, 42, 67, 0.08) 46%, rgba(10, 29, 59, 0.15) 80%, rgba(9, 19, 42, 0.8) 100%),url(assets/84b826bb10367167.png) center/cover","layers":[{"type":"text","x":540.19,"y":85,"width":261,"height":28,"rot":0,"str":"З И М А     •     2 0 2 7","size":25,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
+{"name":"На весь год","fields":["31.12 / 01.01","С Новым годом!","Пусть везёт весь год"]}],"layouts":[{"w":1080,"h":1350,"bg":"linear-gradient(180deg, rgba(6, 19, 38, 0.6) 0%, rgba(23, 42, 67, 0.08) 46%, rgba(10, 29, 59, 0.15) 80%, rgba(9, 19, 42, 0.8) 100%),url(assets/84b826bb10367167.webp) center/cover","layers":[{"type":"text","x":540.19,"y":85,"width":261,"height":28,"rot":0,"str":"З И М А     •     2 0 2 7","size":25,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
 {"type":"line","x":115,"y":86,"width":190,"height":1,"color":"#f2ce99","opacity":0.74},
 {"type":"line","x":775,"y":86,"width":190,"height":1,"color":"#f2ce99","opacity":0.74},
 {"type":"text","x":537.236,"y":238.152,"width":875,"height":220,"rot":0,"str":"С НОВЫМ","size":196,"font":"Cormorant","weight":500,"spacing":-0.04,"color":"#fff3e0","field":1},
@@ -801,12 +801,12 @@ const catalog={"bases":["24c250b55f391a55.png","56b95be94d614a37.png","038ba73d4
 {"type":"text","x":913.529,"y":527.254,"width":14,"height":34,"rot":0,"str":"*","size":30.6,"font":"Cormorant","weight":500,"spacing":0,"color":"#f2ce99","field":null},
 {"type":"text","x":172.502,"y":567.151,"width":15,"height":36,"rot":0,"str":"*","size":32.4,"font":"Cormorant","weight":500,"spacing":0,"color":"#f2ce99","field":null},
 {"type":"text","x":540.104,"y":1228.877,"width":727,"height":68,"rot":0,"str":"Пусть дома всегда будет тепло","size":61,"font":"Cormorant","weight":500,"spacing":-0.01,"color":"#fff9ee","field":2}]},
-{"w":1080,"h":1350,"bg":"linear-gradient(180deg, rgba(27, 24, 49, 0.59) 0%, rgba(16, 28, 55, 0.28) 35%, rgba(35, 19, 37, 0.24) 72%, rgba(22, 15, 33, 0.9) 100%),url(assets/9b5a8c158eadee01.png) center/cover","layers":[{"type":"text","x":494.155,"y":191.799,"width":763,"height":256,"rot":-6,"str":"С Новым","size":229,"font":"Comforter","weight":400,"spacing":0,"color":"#fff9ee","field":0},
+{"w":1080,"h":1350,"bg":"linear-gradient(180deg, rgba(27, 24, 49, 0.59) 0%, rgba(16, 28, 55, 0.28) 35%, rgba(35, 19, 37, 0.24) 72%, rgba(22, 15, 33, 0.9) 100%),url(assets/9b5a8c158eadee01.webp) center/cover","layers":[{"type":"text","x":494.155,"y":191.799,"width":763,"height":256,"rot":-6,"str":"С Новым","size":229,"font":"Comforter","weight":400,"spacing":0,"color":"#fff9ee","field":0},
 {"type":"text","x":646.908,"y":318.543,"width":549,"height":289,"rot":-6,"str":"годом!","size":258,"font":"Comforter","weight":400,"spacing":0,"color":"#f2ce99","field":0},
 {"type":"globe","x":106,"y":376.576,"width":868},
 {"type":"text","x":541.532,"y":1204.91,"width":618,"height":40,"rot":0,"str":"За новые встречи и старую дружбу!","size":36,"font":"Manrope","weight":500,"spacing":0,"color":"#fff9ee","field":1},
 {"type":"text","x":539.842,"y":1287.788,"width":313,"height":53,"rot":0,"str":"Обнимаю, Саша","size":47,"font":"MarckScript","weight":400,"spacing":0,"color":"#f2ce99","field":2}]},
-{"w":1080,"h":1350,"bg":"linear-gradient(#180f14b8,#1b13208c 55%,#21121ae0),url(assets/91c1e1f0562d0260.png) center/cover","layers":[{"type":"text","x":540.001,"y":86.073,"width":411,"height":26,"rot":0,"str":"П О Л Н О Ч Ь    /    3 1   Д Е К А Б Р Я","size":23,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
+{"w":1080,"h":1350,"bg":"linear-gradient(#180f14b8,#1b13208c 55%,#21121ae0),url(assets/91c1e1f0562d0260.webp) center/cover","layers":[{"type":"text","x":540.001,"y":86.073,"width":411,"height":26,"rot":0,"str":"П О Л Н О Ч Ь    /    3 1   Д Е К А Б Р Я","size":23,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
 {"type":"text","x":536.314,"y":353.7,"width":871,"height":435,"rot":0,"str":"2027","size":388,"font":"Prata","weight":400,"spacing":-0.06,"color":"#f7d399","field":1},
 {"type":"globe","x":90,"y":352.8,"width":900},
 {"type":"text","x":81.086,"y":548.111,"width":27,"height":67,"rot":0,"str":"*","size":59.4,"font":"Cormorant","weight":500,"spacing":0,"color":"#f2ce99","field":null},
@@ -825,7 +825,7 @@ const catalog={"bases":["24c250b55f391a55.png","56b95be94d614a37.png","038ba73d4
 {"type":"text","x":537.75,"y":381.591,"width":1001,"height":232,"rot":0,"str":"ГОДОМ!","size":206.8,"font":"Unbounded","weight":700,"spacing":-0.06,"color":"#fff3e0","field":1},
 {"type":"globe","x":80.5,"y":397.308,"width":919},
 {"type":"text","x":539.052,"y":1276.593,"width":580,"height":43,"rot":0,"str":"ПУСТЬ ВЕЗЁТ ВЕСЬ ГОД","size":38,"font":"Unbounded","weight":500,"spacing":0.02,"color":"#fff3e0","field":2}]},
-{"w":1080,"h":1920,"bg":"linear-gradient(180deg, rgba(6, 19, 38, 0.6) 0%, rgba(23, 42, 67, 0.08) 46%, rgba(10, 29, 59, 0.15) 80%, rgba(9, 19, 42, 0.8) 100%),url(assets/84b826bb10367167.png) center/cover","layers":[{"type":"text","x":540.243,"y":175.52,"width":334,"height":36,"rot":0,"str":"З И М А     •     2 0 2 7","size":32,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
+{"w":1080,"h":1920,"bg":"linear-gradient(180deg, rgba(6, 19, 38, 0.6) 0%, rgba(23, 42, 67, 0.08) 46%, rgba(10, 29, 59, 0.15) 80%, rgba(9, 19, 42, 0.8) 100%),url(assets/84b826bb10367167.webp) center/cover","layers":[{"type":"text","x":540.243,"y":175.52,"width":334,"height":36,"rot":0,"str":"З И М А     •     2 0 2 7","size":32,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
 {"type":"line","x":185,"y":176,"width":178,"height":1,"color":"#f2ce99","opacity":0.74},
 {"type":"line","x":717,"y":176,"width":178,"height":1,"color":"#f2ce99","opacity":0.74},
 {"type":"text","x":537.095,"y":381.772,"width":920,"height":231,"rot":0,"str":"С НОВЫМ","size":206,"font":"Cormorant","weight":500,"spacing":-0.04,"color":"#fff3e0","field":1},
@@ -836,12 +836,12 @@ const catalog={"bases":["24c250b55f391a55.png","56b95be94d614a37.png","038ba73d4
 {"type":"text","x":903.723,"y":722.973,"width":9,"height":20,"rot":0,"str":"*","size":18,"font":"Cormorant","weight":500,"spacing":0,"color":"#f2ce99","field":null},
 {"type":"text","x":172.662,"y":776.467,"width":10,"height":25,"rot":0,"str":"*","size":22,"font":"Cormorant","weight":500,"spacing":0,"color":"#f2ce99","field":null},
 {"type":"text","x":540.115,"y":1694.742,"width":799,"height":75,"rot":0,"str":"Пусть дома всегда будет тепло","size":67,"font":"Cormorant","weight":500,"spacing":-0.01,"color":"#fff9ee","field":2}]},
-{"w":1080,"h":1920,"bg":"linear-gradient(180deg, rgba(27, 24, 49, 0.59) 0%, rgba(16, 28, 55, 0.28) 35%, rgba(35, 19, 37, 0.24) 72%, rgba(22, 15, 33, 0.9) 100%),url(assets/9b5a8c158eadee01.png) center/cover","layers":[{"type":"text","x":479.166,"y":368.788,"width":843,"height":283,"rot":-6,"str":"С Новым","size":253,"font":"Comforter","weight":400,"spacing":0,"color":"#fff9ee","field":0},
+{"w":1080,"h":1920,"bg":"linear-gradient(180deg, rgba(27, 24, 49, 0.59) 0%, rgba(16, 28, 55, 0.28) 35%, rgba(35, 19, 37, 0.24) 72%, rgba(22, 15, 33, 0.9) 100%),url(assets/9b5a8c158eadee01.webp) center/cover","layers":[{"type":"text","x":479.166,"y":368.788,"width":843,"height":283,"rot":-6,"str":"С Новым","size":253,"font":"Comforter","weight":400,"spacing":0,"color":"#fff9ee","field":0},
 {"type":"text","x":633.053,"y":542.879,"width":630,"height":332,"rot":-6,"str":"годом!","size":296,"font":"Comforter","weight":400,"spacing":0,"color":"#f2ce99","field":0},
 {"type":"globe","x":25,"y":597.96,"width":1030},
 {"type":"text","x":541.787,"y":1595.895,"width":721,"height":47,"rot":0,"str":"За новые встречи и старую дружбу!","size":42,"font":"Manrope","weight":500,"spacing":0,"color":"#fff9ee","field":1},
 {"type":"text","x":539.774,"y":1720.868,"width":446,"height":75,"rot":0,"str":"Обнимаю, Саша","size":67,"font":"MarckScript","weight":400,"spacing":0,"color":"#f2ce99","field":2}]},
-{"w":1080,"h":1920,"bg":"linear-gradient(#180f14b8,#1b13208c 55%,#21121ae0),url(assets/91c1e1f0562d0260.png) center/cover","layers":[{"type":"text","x":540.002,"y":161.917,"width":518,"height":32,"rot":0,"str":"П О Л Н О Ч Ь    /    3 1   Д Е К А Б Р Я","size":29,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
+{"w":1080,"h":1920,"bg":"linear-gradient(#180f14b8,#1b13208c 55%,#21121ae0),url(assets/91c1e1f0562d0260.webp) center/cover","layers":[{"type":"text","x":540.002,"y":161.917,"width":518,"height":32,"rot":0,"str":"П О Л Н О Ч Ь    /    3 1   Д Е К А Б Р Я","size":29,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
 {"type":"text","x":536.029,"y":514.2,"width":938,"height":468,"rot":0,"str":"2027","size":418,"font":"Prata","weight":400,"spacing":-0.06,"color":"#f7d399","field":1},
 {"type":"globe","x":5,"y":569.24,"width":1070},
 {"type":"text","x":105.446,"y":817.946,"width":17,"height":40,"rot":0,"str":"*","size":36,"font":"Cormorant","weight":500,"spacing":0,"color":"#f2ce99","field":null},
@@ -860,7 +860,7 @@ const catalog={"bases":["24c250b55f391a55.png","56b95be94d614a37.png","038ba73d4
 {"type":"text","x":537.813,"y":591.308,"width":973,"height":225,"rot":0,"str":"ГОДОМ!","size":201,"font":"Unbounded","weight":700,"spacing":-0.06,"color":"#fff3e0","field":1},
 {"type":"globe","x":-10,"y":620.2,"width":1100},
 {"type":"text","x":538.852,"y":1724.044,"width":702,"height":52,"rot":0,"str":"ПУСТЬ ВЕЗЁТ ВЕСЬ ГОД","size":46,"font":"Unbounded","weight":500,"spacing":0.02,"color":"#fff3e0","field":2}]},
-{"w":1080,"h":1080,"bg":"linear-gradient(180deg, rgba(6, 19, 38, 0.6) 0%, rgba(23, 42, 67, 0.08) 46%, rgba(10, 29, 59, 0.15) 80%, rgba(9, 19, 42, 0.8) 100%),url(assets/84b826bb10367167.png) center/cover","layers":[{"type":"text","x":540.175,"y":57.28,"width":240,"height":26,"rot":0,"str":"З И М А     •     2 0 2 7","size":23,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
+{"w":1080,"h":1080,"bg":"linear-gradient(180deg, rgba(6, 19, 38, 0.6) 0%, rgba(23, 42, 67, 0.08) 46%, rgba(10, 29, 59, 0.15) 80%, rgba(9, 19, 42, 0.8) 100%),url(assets/84b826bb10367167.webp) center/cover","layers":[{"type":"text","x":540.175,"y":57.28,"width":240,"height":26,"rot":0,"str":"З И М А     •     2 0 2 7","size":23,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
 {"type":"line","x":218,"y":58,"width":147,"height":1,"color":"#f2ce99","opacity":0.74},
 {"type":"line","x":715,"y":58,"width":147,"height":1,"color":"#f2ce99","opacity":0.74},
 {"type":"text","x":537.814,"y":169.36,"width":692,"height":174,"rot":0,"str":"С НОВЫМ","size":155,"font":"Cormorant","weight":500,"spacing":-0.04,"color":"#fff3e0","field":1},
@@ -871,12 +871,12 @@ const catalog={"bases":["24c250b55f391a55.png","56b95be94d614a37.png","038ba73d4
 {"type":"text","x":881.723,"y":425.973,"width":9,"height":20,"rot":0,"str":"*","size":18,"font":"Cormorant","weight":500,"spacing":0,"color":"#f2ce99","field":null},
 {"type":"text","x":122.723,"y":498.973,"width":9,"height":20,"rot":0,"str":"*","size":18,"font":"Cormorant","weight":500,"spacing":0,"color":"#f2ce99","field":null},
 {"type":"text","x":540.094,"y":990.513,"width":656,"height":62,"rot":0,"str":"Пусть дома всегда будет тепло","size":55,"font":"Cormorant","weight":500,"spacing":-0.01,"color":"#fff9ee","field":2}]},
-{"w":1080,"h":1080,"bg":"linear-gradient(180deg, rgba(27, 24, 49, 0.59) 0%, rgba(16, 28, 55, 0.28) 35%, rgba(35, 19, 37, 0.24) 72%, rgba(22, 15, 33, 0.9) 100%),url(assets/9b5a8c158eadee01.png) center/cover","layers":[{"type":"text","x":439.432,"y":143.393,"width":540,"height":181,"rot":-6,"str":"С Новым","size":162,"font":"Comforter","weight":400,"spacing":0,"color":"#fff9ee","field":0},
+{"w":1080,"h":1080,"bg":"linear-gradient(180deg, rgba(27, 24, 49, 0.59) 0%, rgba(16, 28, 55, 0.28) 35%, rgba(35, 19, 37, 0.24) 72%, rgba(22, 15, 33, 0.9) 100%),url(assets/9b5a8c158eadee01.webp) center/cover","layers":[{"type":"text","x":439.432,"y":143.393,"width":540,"height":181,"rot":-6,"str":"С Новым","size":162,"font":"Comforter","weight":400,"spacing":0,"color":"#fff9ee","field":0},
 {"type":"text","x":617.648,"y":216.377,"width":398,"height":209,"rot":-6,"str":"годом!","size":187,"font":"Comforter","weight":400,"spacing":0,"color":"#f2ce99","field":0},
 {"type":"globe","x":178.5,"y":258.436,"width":723},
 {"type":"text","x":541.404,"y":943.667,"width":566,"height":37,"rot":0,"str":"За новые встречи и старую дружбу!","size":33,"font":"Manrope","weight":500,"spacing":0,"color":"#fff9ee","field":1},
 {"type":"text","x":539.858,"y":1016.268,"width":280,"height":47,"rot":0,"str":"Обнимаю, Саша","size":42,"font":"MarckScript","weight":400,"spacing":0,"color":"#f2ce99","field":2}]},
-{"w":1080,"h":1080,"bg":"linear-gradient(#180f14b8,#1b13208c 55%,#21121ae0),url(assets/91c1e1f0562d0260.png) center/cover","layers":[{"type":"text","x":540.001,"y":60.458,"width":375,"height":24,"rot":0,"str":"П О Л Н О Ч Ь    /    3 1   Д Е К А Б Р Я","size":21,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
+{"w":1080,"h":1080,"bg":"linear-gradient(#180f14b8,#1b13208c 55%,#21121ae0),url(assets/91c1e1f0562d0260.webp) center/cover","layers":[{"type":"text","x":540.001,"y":60.458,"width":375,"height":24,"rot":0,"str":"П О Л Н О Ч Ь    /    3 1   Д Е К А Б Р Я","size":21,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
 {"type":"text","x":536.998,"y":256.4,"width":709,"height":354,"rot":0,"str":"2027","size":316,"font":"Prata","weight":400,"spacing":-0.06,"color":"#f7d399","field":1},
 {"type":"globe","x":182,"y":265.512,"width":716},
 {"type":"text","x":122.585,"y":395.459,"width":13,"height":30,"rot":0,"str":"*","size":27,"font":"Cormorant","weight":500,"spacing":0,"color":"#f2ce99","field":null},
@@ -895,7 +895,7 @@ const catalog={"bases":["24c250b55f391a55.png","56b95be94d614a37.png","038ba73d4
 {"type":"text","x":538.216,"y":295.43,"width":794,"height":184,"rot":0,"str":"ГОДОМ!","size":164,"font":"Unbounded","weight":700,"spacing":-0.06,"color":"#fff3e0","field":1},
 {"type":"globe","x":140,"y":254.6,"width":800},
 {"type":"text","x":539.077,"y":1018.818,"width":564,"height":41,"rot":0,"str":"ПУСТЬ ВЕЗЁТ ВЕСЬ ГОД","size":37,"font":"Unbounded","weight":500,"spacing":0.02,"color":"#fff3e0","field":2}]},
-{"w":1920,"h":1080,"bg":"linear-gradient(180deg, rgba(6, 19, 38, 0.6) 0%, rgba(23, 42, 67, 0.08) 46%, rgba(10, 29, 59, 0.15) 80%, rgba(9, 19, 42, 0.8) 100%),url(assets/84b826bb10367167.png) center/cover","layers":[{"type":"text","x":495.213,"y":198.58,"width":292,"height":31,"rot":0,"str":"З И М А     •     2 0 2 7","size":28,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
+{"w":1920,"h":1080,"bg":"linear-gradient(180deg, rgba(6, 19, 38, 0.6) 0%, rgba(23, 42, 67, 0.08) 46%, rgba(10, 29, 59, 0.15) 80%, rgba(9, 19, 42, 0.8) 100%),url(assets/84b826bb10367167.webp) center/cover","layers":[{"type":"text","x":495.213,"y":198.58,"width":292,"height":31,"rot":0,"str":"З И М А     •     2 0 2 7","size":28,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
 {"type":"line","x":173,"y":199,"width":147,"height":1,"color":"#f2ce99","opacity":0.74},
 {"type":"line","x":670,"y":199,"width":147,"height":1,"color":"#f2ce99","opacity":0.74},
 {"type":"text","x":492.546,"y":422.788,"width":777,"height":195,"rot":0,"str":"С НОВЫМ","size":174,"font":"Cormorant","weight":500,"spacing":-0.04,"color":"#fff3e0","field":1},
@@ -906,12 +906,12 @@ const catalog={"bases":["24c250b55f391a55.png","56b95be94d614a37.png","038ba73d4
 {"type":"text","x":953.723,"y":648.973,"width":9,"height":20,"rot":0,"str":"*","size":18,"font":"Cormorant","weight":500,"spacing":0,"color":"#f2ce99","field":null},
 {"type":"text","x":113.677,"y":722.469,"width":10,"height":24,"rot":0,"str":"*","size":21,"font":"Cormorant","weight":500,"spacing":0,"color":"#f2ce99","field":null},
 {"type":"text","x":495.094,"y":817.513,"width":656,"height":62,"rot":0,"str":"Пусть дома всегда будет тепло","size":55,"font":"Cormorant","weight":500,"spacing":-0.01,"color":"#fff9ee","field":2}]},
-{"w":1920,"h":1080,"bg":"linear-gradient(180deg, rgba(27, 24, 49, 0.59) 0%, rgba(16, 28, 55, 0.28) 35%, rgba(35, 19, 37, 0.24) 72%, rgba(22, 15, 33, 0.9) 100%), linear-gradient(90deg, rgba(4, 9, 29, 0.42) 0%, rgba(4, 9, 29, 0.48) 36%, rgba(4, 9, 29, 0) 66%, rgba(4, 9, 29, 0) 100%),url(assets/9b5a8c158eadee01.png) center/cover","layers":[{"type":"text","x":461.175,"y":371.356,"width":766,"height":258,"rot":-6,"str":"С Новым","size":230,"font":"Comforter","weight":400,"spacing":0,"color":"#fff9ee","field":0},
+{"w":1920,"h":1080,"bg":"linear-gradient(180deg, rgba(27, 24, 49, 0.59) 0%, rgba(16, 28, 55, 0.28) 35%, rgba(35, 19, 37, 0.24) 72%, rgba(22, 15, 33, 0.9) 100%), linear-gradient(90deg, rgba(4, 9, 29, 0.42) 0%, rgba(4, 9, 29, 0.48) 36%, rgba(4, 9, 29, 0) 66%, rgba(4, 9, 29, 0) 100%),url(assets/9b5a8c158eadee01.webp) center/cover","layers":[{"type":"text","x":461.175,"y":371.356,"width":766,"height":258,"rot":-6,"str":"С Новым","size":230,"font":"Comforter","weight":400,"spacing":0,"color":"#fff9ee","field":0},
 {"type":"text","x":588.937,"y":521.345,"width":555,"height":292,"rot":-6,"str":"годом!","size":261,"font":"Comforter","weight":400,"spacing":0,"color":"#f2ce99","field":0},
 {"type":"globe","x":840,"y":156,"width":994},
 {"type":"text","x":505.66,"y":782.652,"width":669,"height":44,"rot":0,"str":"За новые встречи и старую дружбу!","size":39,"font":"Manrope","weight":500,"spacing":0,"color":"#fff9ee","field":1},
 {"type":"text","x":504.814,"y":882.72,"width":366,"height":62,"rot":0,"str":"Обнимаю, Саша","size":55,"font":"MarckScript","weight":400,"spacing":0,"color":"#f2ce99","field":2}]},
-{"w":1920,"h":1080,"bg":"linear-gradient(#180f14b8,#1b13208c 55%,#21121ae0),url(assets/91c1e1f0562d0260.png) center/cover","layers":[{"type":"text","x":521.001,"y":196.88,"width":429,"height":27,"rot":0,"str":"П О Л Н О Ч Ь    /    3 1   Д Е К А Б Р Я","size":24,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
+{"w":1920,"h":1080,"bg":"linear-gradient(#180f14b8,#1b13208c 55%,#21121ae0),url(assets/91c1e1f0562d0260.webp) center/cover","layers":[{"type":"text","x":521.001,"y":196.88,"width":429,"height":27,"rot":0,"str":"П О Л Н О Ч Ь    /    3 1   Д Е К А Б Р Я","size":24,"font":"Manrope","weight":500,"spacing":0.06,"color":"#f2ce99","field":0},
 {"type":"text","x":517.438,"y":510,"width":842,"height":420,"rot":0,"str":"2027","size":375,"font":"Prata","weight":400,"spacing":-0.06,"color":"#f7d399","field":1},
 {"type":"globe","x":911,"y":126,"width":1048},
 {"type":"text","x":119.478,"y":745.949,"width":16,"height":38,"rot":0,"str":"*","size":34,"font":"Cormorant","weight":500,"spacing":0,"color":"#f2ce99","field":null},
@@ -1498,10 +1498,31 @@ function warmThumbnails(group){
     img.decode().catch(()=>{})
   }
 }
+const warmedCardImages=new Map()
+function warmCardImages(){
+  for(const layout of catalog.layouts){
+    const urls=[...layout.bg.matchAll(/url\(([^)]+)\)/g)].map(match=>match[1])
+    for(const layer of layout.layers){
+      if(layer.type==='script')urls.push('assets/'+layer.src)
+      if(layer.type==='snow')urls.push(...layer.src.map(src=>'assets/'+src))
+    }
+    for(const url of urls){
+      if(warmedCardImages.has(url))continue
+      const image=new Image()
+      image.fetchPriority='low'
+      image.src=url
+      warmedCardImages.set(url,image)
+      image.decode().catch(()=>warmedCardImages.delete(url))
+    }
+  }
+}
 function renderStep(page){
   // Начинаем подгружать миниатюры до перехода на следующий шаг.
   if(page==='position'||page==='globe')warmThumbnails('#bases')
-  if(page==='globe'||page==='card')warmThumbnails('#designs')
+  if(page==='position'||page==='globe'||page==='card'){
+    warmCardImages()
+    warmThumbnails('#designs')
+  }
   if(location.hash&&page!=='processing'&&location.hash!=='#'+page){
     history.replaceState(history.state,'','#'+page)
   }

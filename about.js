@@ -1,11 +1,11 @@
 // Горизонтальным движением пальца можно трясти шар. Вертикальный
 // жест остаётся браузеру для прокрутки страницы.
 function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},activity=()=>{}}){
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+
   let hold=null,sample=null,lastImpulse=-Infinity
   const measure=e=>({x:e.clientX,y:e.clientY,time:e.timeStamp})
   function grip(){
-    if(!hold||hold.gripped||reduced.matches||!model())return
+    if(!hold||hold.gripped||!model())return
     hold.gripped=true
     model().shake({grip:true})
   }
@@ -41,7 +41,7 @@ function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},act
       if(!hold.moved)return
       grip()
     }else if(e.buttons||e.pointerType!=='mouse')return
-    if(reduced.matches||!model())return
+    if(!model())return
     if(!sample){sample=measure(e);return}
     if(e.timeStamp-lastImpulse<55)return
     const dt=e.timeStamp-sample.time
@@ -79,7 +79,7 @@ function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},act
     if(e.propertyName==='opacity'&&host.classList.contains('live'))firstSnow.hidden=true
   })
   const viewer=document.querySelector('.viewer')
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+
   // Дать браузеру показать движущийся снег до компиляции шейдеров.
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
   const script=document.createElement('script')
@@ -94,11 +94,11 @@ function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},act
   model.update(portrait,{x:0,y:0,scale:1.25/1.4,seat:.69},0,true)
   host.classList.add('live')
   function sync(){
-    model.pauseSnowfall(document.hidden || reduced.matches || Boolean(viewer?.open) || model.lost())
+    model.pauseSnowfall(document.hidden || Boolean(viewer?.open) || model.lost())
   }
   if(viewer)new MutationObserver(sync).observe(viewer,{attributes:true,attributeFilter:['open']})
   document.addEventListener('visibilitychange',sync)
-  reduced.addEventListener('change',sync)
+
   const canvas=host.querySelector('canvas')
   canvas.addEventListener('webglcontextlost',()=>{firstSnow.hidden=false;sync()})
   canvas.addEventListener('webglcontextrestored',sync)
