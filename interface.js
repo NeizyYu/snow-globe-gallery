@@ -19,3 +19,9 @@ document.addEventListener('keydown',event=>{
     event.preventDefault()
   }
 },true)
+
+// Изоляция нужна только при следующем переходе в photo.html.
+// Прямой вход работает без принудительной перезагрузки.
+if(window.isSecureContext&&navigator.serviceWorker&&!window.crossOriginIsolated&&navigator.hardwareConcurrency>=2){
+  navigator.serviceWorker.register('./photo-isolation.js',{scope:'./photo.html'}).catch(()=>{})
+}

@@ -26,6 +26,7 @@
 .stage{inset:0;overflow:clip;pointer-events:none}
 .photo .puppy{left:calc(453 * var(--u));top:calc(249 * var(--u));width:calc(694 * var(--u))}
 .photo[data-state=upload] :is(.subject,.shade){display:none}
+.photo .puppy[data-base="0"]>.glass{display:none}
 .photo[data-state=processing] .subject{filter:blur(calc(6 * var(--u)));opacity:.46}
 .photo[data-state=position] .puppy{left:calc(191 * var(--u));top:calc(260 * var(--u));pointer-events:auto;cursor:grab;touch-action:none;user-select:none}
 .photo .puppy img{pointer-events:none}
