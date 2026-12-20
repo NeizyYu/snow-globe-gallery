@@ -2,9 +2,11 @@
 // автономные snow-scene.js и carousel-scene.js.
 window.loadSnowScene=async(host,useExample)=>{
   const home=Boolean(host.closest('.scene,.author-globe'))
+  const mobileCarousel=Boolean(host.closest('.scene'))&&matchMedia('(max-width:600px) and (pointer:coarse)').matches
   const names=home?['puppy','friends','house']:['puppy']
-  const images=useExample?names.map(name=>{
+  const images=useExample?names.map((name,index)=>{
     const img=new Image()
+    if(mobileCarousel)img.fetchPriority=index===0?'high':'low'
     img.src='assets/demo-'+name+'.webp'
     return img
   }):[]
@@ -15,7 +17,8 @@ window.loadSnowScene=async(host,useExample)=>{
   })
   let assets
   try{
-    assets=await Promise.all([import('./assets/scene.js'),model,...images.map(img=>img.decode())])
+    const initialImages=mobileCarousel?images.slice(0,1):images
+    assets=await Promise.all([import('./assets/scene.js'),model,...initialImages.map(img=>img.decode())])
   }catch{
     // При запрете .bin или модулей на хостинге остаётся полноценная 3D-сборка.
     const script=document.createElement('script')

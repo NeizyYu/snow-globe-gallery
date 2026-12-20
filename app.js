@@ -100,21 +100,23 @@ const slots=['friends','puppy','house']
 const models=new Map()
 let current=1, busy=false,hold=false,timer,visible=false,pending=null,failed=false
 const autoDelay=4000, manualDelay=3000
-let opening=true,keyboardFocus=false
+const phone=matchMedia('(max-width:600px) and (pointer:coarse)')
+let opening=true,keyboardFocus=false,pendingOpening=false
 const cycle=n=>(n+slides.length)%slides.length
 
 function schedule(delay=autoDelay){
   clearTimeout(timer)
   if(document.hidden||!visible||hold||busy||keyboardFocus)return
-  if(opening)shake()
+  if(opening)shake(true)
+  if(phone.matches&&pendingOpening)return
   timer=setTimeout(()=>switchTo(cycle(current+1),true),delay)
 }
-function shake(){
+function shake(first=false){
   if(busy)return
   opening=false
   const slide=slides[current]
-  if(models.has(slide))models.get(slide).shake()
-  else if(!failed)pending=slide
+  if(models.has(slide))models.get(slide).shake(undefined,first&&phone.matches)
+  else if(!failed){pending=slide;pendingOpening=first&&phone.matches}
   else slide.animate([{rotate:'0deg'},{rotate:'-4deg'},{rotate:'3deg'},{rotate:'-1deg'},{rotate:'0deg'}],{duration:660})
 }
 function label(){
@@ -128,6 +130,7 @@ async function switchTo(next,auto=false){
   opening=false
   clearTimeout(timer)
   pending=null
+  pendingOpening=false
   busy=true
   const old=current
   const before=slides.map(el=>el.getBoundingClientRect())
@@ -215,13 +218,23 @@ async function loadCarousel(){
     {x:0,y:0,scale:.98,seat:.645}
   ]
   for(const [index,host] of [center,slides[0],slides[2]].entries()){
+    if(phone.matches&&index>0)await primary.images[index].decode()
     const model=index===0?primary:primary.instance(host)
     model.update(primary.images[index],poses[index],0,true)
     models.set(host,model)
     host.classList.add('live')
     if(pending===host&&host===slides[current]){
       pending=null
-      if(visible&&!document.hidden&&!hold)shake()
+      const first=pendingOpening
+      pendingOpening=false
+      if(visible&&!document.hidden&&!hold){
+        shake(first)
+        if(first){
+          schedule()
+          // Дать первому движению отрисоваться до создания боковых сцен.
+          await new Promise(resolve=>setTimeout(resolve,450))
+        }
+      }
       else if(!hold)opening=true
     }
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
@@ -233,6 +246,8 @@ function fallback(error){
   failed=true
   if(pending===slides[current]&&visible&&!document.hidden&&!hold)shake()
   pending=null
+  pendingOpening=false
+  if(phone.matches)schedule()
   console.warn('Не удалось загрузить 3D-сцену',error)
 }
 function finishLoading(){

@@ -290,13 +290,17 @@ export function attachSnow({ globe, camera, renderer, contact, render, radius })
   }
 
   let animation, recording = false;
+  let smoothOpeningUntil = 0;
   function frame(now, draw = true) {
-    remainder += Math.max(0, (now - previous) / 1000);
+    const delta = Math.max(0, (now - previous) / 1000);
+    // При первом запуске на телефоне не пропускаем движение из-за задержки GPU.
+    remainder += elapsed < smoothOpeningUntil && !recording ? Math.min(delta, 1 / 30) : delta;
     previous = now;
     while (remainder >= step) {
       remainder -= step;
       if (!simulate()) {
         running = false;
+        smoothOpeningUntil = 0;
         speed = tilt = remainder = 0;
         globe.quaternion.identity();
         globe.position.y = lift = held ? .103 : 0;
@@ -314,7 +318,7 @@ export function attachSnow({ globe, camera, renderer, contact, render, radius })
   }
 
   let stir;
-  function shake(hand) {
+  function shake(hand, initialPhoneShake = false) {
     if (recording) return;
     if (!running || Math.abs(tilt) < .003) {
       tiltAxis.set(camera.position.x, 0, camera.position.z).normalize();
@@ -362,6 +366,7 @@ export function attachSnow({ globe, camera, renderer, contact, render, radius })
       }
     }
     if (!running) {
+      smoothOpeningUntil = initialPhoneShake ? elapsed + .55 : 0;
       flakes.visible = running = true;
       previous = performance.now();
       animation = requestAnimationFrame(frame);
