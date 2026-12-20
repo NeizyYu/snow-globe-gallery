@@ -1,4 +1,5 @@
 const offlineBundle=false
+const modelParts=[{"file":"weights-b45313714a11edb5.bin","integrity":"sha256-tFMTcUoR7bUeJWVJXSouz/dbiOBGu+sYckxWnIQmB00="},{"file":"weights-580905d841185e1a.bin","integrity":"sha256-WAkF2EEYXhpfWikckEC0wYWJjPGI3xpFqnmOKMJVUZ4="},{"file":"weights-bcc77221f04648e9.bin","integrity":"sha256-vMdyIfBGSOlkYkhuJs5f1nt1EpXadDIU0gW9vceinQM="},{"file":"weights-10b77ebdbbf50f36.bin","integrity":"sha256-ELd+vbv1DzYcWu5U47FeNwk59TKkNMzR7GOrtTW97co="},{"file":"weights-98c2fe6c979d101a.bin","integrity":"sha256-mML+bJedEBpBuWRmhFhLGpKvht+ZwXV89iciNxadnbI="},{"file":"weights-f0cf2e0fa108d5c7.bin","integrity":"sha256-8M8uD6EI1ccx9BIxcZLud0QPwq4B3OiQgBFCoNb/JDc="},{"file":"weights-ceb9db23876c4fe3.bin","integrity":"sha256-zrnbI4dsT+Oyo6jjtyvBDaJV7qfBDE7a7jtBeVs7YH8="},{"file":"weights-d66d37b898531705.bin","integrity":"sha256-1m03uJhTFwWcsFc6H5Efp+Wteu/+eCSMisdSZKKivIU="},{"file":"weights-94f431a215780768.bin","integrity":"sha256-lPQxohV4B2hWaT6OBYUnkB+FZJkCUou2Nqqg37iTins="},{"file":"weights-c94a4105aa67be2b.bin","integrity":"sha256-yUpBBapnvivPYwAWF9krNaQQsa3zVoUHdZsLXZh8DTw="},{"file":"weights-8a72a4e2ebb7b9b1.bin","integrity":"sha256-inKk4uu3ubHEoItqlVn+81PQfxbj3WxHhKastC75NFk="},{"file":"weights-8729ee5735f38165.bin","integrity":"sha256-hynuVzXzgWUjnKzG4x2A5HMrkauKirRVHyxvRrv+y8k="},{"file":"weights-64604863c8afec6e.bin","integrity":"sha256-ZGBIY8iv7G5rOCyhCrP4bDZBoirRPo1UUXAGGel5dTM="},{"file":"weights-3900fc4b4c38c8b3.bin","integrity":"sha256-OQD8S0w4yLM4iSeEZmRKJPjYcpbald/8LESsOOqmtzk="},{"file":"weights-dd3f526decbe08d1.bin","integrity":"sha256-3T9Sbey+CNHshyBU+vvUKzqc5lUEQAad+X0eu7SWCHo="},{"file":"weights-4384138bd2568954.bin","integrity":"sha256-Q4QTi9JWiVQ1EW1Y0MGXcJplTqSPjjoOA8w/rnXY9cg="},{"file":"weights-fb7bebcc84f4bde8.bin","integrity":"sha256-+3vrzIT0vehToqkeWEp15EuAwv4yEbIsft/s66beypw="},{"file":"weights-e7cb9e137b39b6c1.bin","integrity":"sha256-58ueE3s5tsEO7HXaGdWRD0mHjn7lHSmBsFfGJltz+AA="},{"file":"weights-b88af48210e0b699.bin","integrity":"sha256-uIr0ghDgtpkkc8hSTSI8iB6XRMaDUICy4yLkwz+MqtY="},{"file":"weights-756253d78ec57db9.bin","integrity":"sha256-dWJT147FfbmQL86rBccCnSNtiNifkzsQ3h+zUQhPPH0="},{"file":"weights-94baff2908405d76.bin","integrity":"sha256-lLr/KQhAXXYESicosnm+3KhJGplcGXWZCFk9ruo+Bow="},{"file":"weights-693b72afbc4b6056.bin","integrity":"sha256-aTtyr7xLYFaNqsp0z6jQqZQmfc4mFQWflkdTV56gTWs="}]
 // Данные сессии существуют только до закрытия или перезагрузки страницы.
 function createSession(){
   return {
@@ -190,11 +191,14 @@ function pickPhoto(){
   filePicker.click()
 }
 $('#load').onclick=$('#replace').onclick=pickPhoto
+$('#load').disabled=false
 filePicker.onchange=()=>{
   const file=filePicker.files[0]
   filePicker.value=''
   if(file)processFile(file)
 }
+// Выбор мог завершиться до загрузки основного скрипта.
+if(filePicker.files.length)queueMicrotask(()=>filePicker.onchange())
 function canDrop(){
   return !errorWindow.open&&['upload','position'].includes(root.dataset.state)
 }
@@ -280,12 +284,58 @@ function loadBinary(file){
   modelFiles.set(file,pending)
   return pending
 }
+// В хранилище попадают только неизменяемые веса, без пользовательских файлов.
+async function readWeights(){
+  if(!modelParts.length)return loadBinary('photo-model.bin')
+  if(modelFiles.has('weights'))return modelFiles.get('weights')
+  const pending=(async()=>{
+    let cache
+    try{cache=await caches.open('snow-isnet-fp16-v1')}catch{}
+    const blocks=new Array(modelParts.length)
+    let next=0
+    async function download(){
+      while(next<modelParts.length){
+        const i=next++
+        const {file,integrity}=modelParts[i]
+        const url=new URL(file,location.href)
+        if(cache){
+          try{
+            const cached=await cache.match(url)
+            if(cached){
+              const bytes=await cached.arrayBuffer()
+              const hash=await crypto.subtle.digest('SHA-256',bytes)
+              if('sha256-'+btoa(String.fromCharCode(...new Uint8Array(hash)))===integrity){
+                blocks[i]=new Blob([bytes])
+                continue
+              }
+            }
+          }catch{}
+        }
+        for(let attempt=0;attempt<2;attempt++){
+          try{
+            const response=await fetch(url,{mode:'same-origin',integrity,cache:attempt?'reload':'force-cache'})
+            if(!response.ok)throw Error(file)
+            blocks[i]=await response.blob()
+            if(cache)try{await cache.put(url,new Response(blocks[i]))}catch{}
+            break
+          }catch(error){
+            if(attempt)throw error
+          }
+        }
+      }
+    }
+    await Promise.all(Array.from({length:5},download))
+    return new Blob(blocks)
+  })().finally(()=>modelFiles.delete('weights'))
+  modelFiles.set('weights',pending)
+  return pending
+}
 async function processorFiles(compact){
   if(location.protocol!=='file:'){
     try{
       return await Promise.all([
         loadBinary('photo-worker.js'),
-        loadBinary(compact?'photo-compact.bin':'photo-model.bin'),
+        compact?loadBinary('photo-compact.bin'):readWeights(),
         loadBinary('photo-wasm.bin')
       ])
     }catch(error){

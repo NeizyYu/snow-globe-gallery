@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="ru">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-RU4vYSZ1eLMwybzewN/7mCmXK1zPRJwfPMgqpMoK0wo='; worker-src blob:; connect-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Фото | Снежный шар</title>
@@ -12,7 +13,7 @@
 <body class="editor">
 <div class="viewport">
 <main class="photo" data-state="upload">
-  <div class="back" aria-hidden="true"><picture class="sky"><img alt="" src="assets/8f15fbf6cf0dc7ca.png"></picture><picture class="light"><img alt="" src="assets/9b5a8c158eadee01.png"></picture><i></i><picture class="grain"><img alt="" src="assets/8f15fbf6cf0dc7ca.png"></picture></div>
+  <div class="back" aria-hidden="true"><picture class="sky"><img alt="" src="assets/8f15fbf6cf0dc7ca.webp"></picture><picture class="light"><img alt="" src="assets/9b5a8c158eadee01.webp"></picture><i></i><picture class="grain"><img alt="" src="assets/8f15fbf6cf0dc7ca.webp"></picture></div>
   <header class="desktop">
     <a href="index.html" class="logo">СНЕЖНЫЙ ШАР</a>
     <ol aria-label="Этапы создания открытки">
@@ -47,7 +48,9 @@
       <div class="hint desktop">Выберите снимок или перетащите его в шар</div>
       <div class="hint mobile">Выберите снимок из галереи<br>или сделайте фото на телефон.</div>
       <div class="note">JPG, PNG или WebP до 25 МБ<span class="desktop"> &nbsp;·&nbsp; </span><span class="privacy">Фото остаётся на устройстве</span></div>
-      <button id="load" class="primary">Загрузить фото<span>→</span></button>
+      <input hidden type="file" id="pictureFile" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+      <button id="load" disabled class="primary">Загрузить фото<span>→</span></button>
+      <script>(()=>{const b=document.getElementById('load'),f=document.getElementById('pictureFile');b.onclick=()=>f.click();b.disabled=false})()</script>
     </div>
     <div id="processing" hidden>
       <h1>Убираем фон</h1>
@@ -126,7 +129,6 @@
   <button id="copy" type="button">Поделиться ссылкой</button>
   <form method="dialog"><button>Закрыть</button></form>
 </dialog>
-<input hidden type="file" id="pictureFile" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
 <dialog id="photoError" aria-labelledby="errorTitle" aria-describedby="errorMessage">
   <h2 id="errorTitle">Не удалось загрузить фото</h2>
   <p id="errorMessage"></p>

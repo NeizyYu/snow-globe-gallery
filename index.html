@@ -1,15 +1,26 @@
 <!doctype html>
 <html lang="ru">
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src 'none'; connect-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Снежный шар | Новогодние открытки</title>
+<link rel="modulepreload" href="assets/scene.js">
+<link rel="modulepreload" href="assets/three.js">
+<link rel="modulepreload" href="assets/three.core.js">
+<link rel="modulepreload" href="assets/loader.js">
+<link rel="modulepreload" href="assets/globe-snow.js">
+<link rel="modulepreload" href="assets/pedestals.js">
+<link rel="modulepreload" href="assets/drift.js">
+<link rel="modulepreload" href="assets/BufferGeometryUtils.js">
+<link rel="preload" as="script" href="scene-loader.js">
 <link rel="stylesheet" href="style.css">
 <script defer src="interface.js"></script>
 <script defer src="app.js"></script>
 <div class="viewport">
 <main>
-  <div class="back" aria-hidden="true"><picture class="sky"><img alt="" src="assets/8f15fbf6cf0dc7ca.png"></picture><picture class="light"><img alt="" src="assets/9b5a8c158eadee01.png"></picture><i></i><picture class="grain"><img alt="" src="assets/8f15fbf6cf0dc7ca.png"></picture></div>
+  <div class="back" aria-hidden="true"><picture class="sky"><img alt="" src="assets/8f15fbf6cf0dc7ca.webp"></picture><picture class="light"><img alt="" src="assets/9b5a8c158eadee01.webp"></picture><i></i><picture class="grain"><img alt="" src="assets/8f15fbf6cf0dc7ca.webp"></picture></div>
   <nav aria-label="Основное меню">
     <a href="photo.html">Конструктор</a>
     <span aria-current="page">СНЕЖНЫЙ ШАР</span>
