@@ -19,14 +19,14 @@ function route(){
 window.onhashchange=route
 route()
 
-// Физика получает импульсы от мыши. На сенсорном экране сохраняем
-// короткое касание и не перехватываем прокрутку страницы.
+// Горизонтальным движением пальца можно трясти шар. Вертикальный
+// жест остаётся браузеру для прокрутки страницы.
 function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},activity=()=>{}}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let hold=null,sample=null,lastImpulse=-Infinity
   const measure=e=>({x:e.clientX,y:e.clientY,time:e.timeStamp})
   function grip(){
-    if(!hold||hold.gripped||hold.touch||reduced.matches||!model())return
+    if(!hold||hold.gripped||reduced.matches||!model())return
     hold.gripped=true
     model().shake({grip:true})
   }
@@ -50,18 +50,19 @@ function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},act
     sample=measure(e)
     lastImpulse=-Infinity
     hold={...sample,id:e.pointerId,moved:false,touch:e.pointerType==='touch'}
-    hold.timer=setTimeout(grip,200)
+    if(!hold.touch)hold.timer=setTimeout(grip,200)
     press()
   })
   el.addEventListener('pointermove',e=>{
     if(!e.isPrimary||(!hold&&!enabled()))return
     if(hold){
       if(hold.id!==e.pointerId)return
+      if(hold.touch&&!hold.gripped&&Math.abs(e.clientY-hold.y)>Math.abs(e.clientX-hold.x))return
       if(Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>7)hold.moved=true
       if(!hold.moved)return
       grip()
     }else if(e.buttons||e.pointerType!=='mouse')return
-    if(reduced.matches||e.pointerType==='touch'||!model())return
+    if(reduced.matches||!model())return
     if(!sample){sample=measure(e);return}
     if(e.timeStamp-lastImpulse<55)return
     const dt=e.timeStamp-sample.time
@@ -99,13 +100,13 @@ const slots=['friends','puppy','house']
 const models=new Map()
 let current=1, busy=false,hold=false,timer,visible=false,pending=null,failed=false
 const autoDelay=4000, manualDelay=3000
-let opening=true
+let opening=true,keyboardFocus=false
 const cycle=n=>(n+slides.length)%slides.length
 
 function schedule(delay=autoDelay){
   clearTimeout(timer)
-  if(motion.matches||document.hidden||!visible||hold||document.querySelector('.scene :focus-visible,.dots :focus-visible'))return
-  if(opening)shake()
+  if(document.hidden||!visible||hold||busy||keyboardFocus)return
+  if(opening&&!motion.matches)shake()
   timer=setTimeout(()=>switchTo(cycle(current+1),true),delay)
 }
 function shake(){
@@ -136,7 +137,7 @@ async function switchTo(next,auto=false){
     el.classList.add(slots[cycle(i-current+1)])
   })
   label()
-  if(!motion.matches){
+  if(!motion.matches&&typeof slides[0].animate==='function'){
     const after=slides.map(el=>el.getBoundingClientRect())
     const moves=slides.map((el,i)=>{
       const from=before[i],to=after[i]
@@ -181,13 +182,24 @@ for(const group of [shelf,document.querySelector('.dots')]){
   })
   // На сенсорном экране фокус приходит после pointerup, когда отсчёт уже начался.
   group.addEventListener('focusin',e=>{
-    if(e.target.matches(':focus-visible'))clearTimeout(timer)
+    keyboardFocus=e.target.matches(':focus-visible')&&!touchFocus
+    if(keyboardFocus)clearTimeout(timer)
   })
-  group.addEventListener('focusout',()=>queueMicrotask(()=>schedule(manualDelay)))
+  group.addEventListener('focusout',()=>{
+    keyboardFocus=false
+    queueMicrotask(()=>schedule(manualDelay))
+  })
 }
+let touchFocus=false
+document.addEventListener('pointerdown',e=>{
+  touchFocus=e.pointerType==='touch'
+  if(keyboardFocus){keyboardFocus=false;schedule(manualDelay)}
+},true)
+document.addEventListener('keydown',()=>{touchFocus=false},true)
 document.querySelector('.shake').onclick=()=>{shake();schedule(manualDelay)}
 motion.addEventListener('change',()=>schedule())
 document.addEventListener('visibilitychange',()=>schedule())
+window.addEventListener('pageshow',e=>{if(e.persisted)schedule()})
 new IntersectionObserver(([entry])=>{
   visible=entry.isIntersecting
   schedule()
@@ -231,10 +243,10 @@ script.onerror=error=>{fallback(error);finishLoading()}
 script.onload=()=>loadCarousel().catch(fallback).finally(finishLoading)
 document.head.append(script)
 
-const modelParts=[{"file":"weights-b45313714a11edb5.bin","integrity":"sha256-tFMTcUoR7bUeJWVJXSouz/dbiOBGu+sYckxWnIQmB00="},{"file":"weights-580905d841185e1a.bin","integrity":"sha256-WAkF2EEYXhpfWikckEC0wYWJjPGI3xpFqnmOKMJVUZ4="},{"file":"weights-bcc77221f04648e9.bin","integrity":"sha256-vMdyIfBGSOlkYkhuJs5f1nt1EpXadDIU0gW9vceinQM="},{"file":"weights-10b77ebdbbf50f36.bin","integrity":"sha256-ELd+vbv1DzYcWu5U47FeNwk59TKkNMzR7GOrtTW97co="},{"file":"weights-98c2fe6c979d101a.bin","integrity":"sha256-mML+bJedEBpBuWRmhFhLGpKvht+ZwXV89iciNxadnbI="},{"file":"weights-f0cf2e0fa108d5c7.bin","integrity":"sha256-8M8uD6EI1ccx9BIxcZLud0QPwq4B3OiQgBFCoNb/JDc="},{"file":"weights-ceb9db23876c4fe3.bin","integrity":"sha256-zrnbI4dsT+Oyo6jjtyvBDaJV7qfBDE7a7jtBeVs7YH8="},{"file":"weights-d66d37b898531705.bin","integrity":"sha256-1m03uJhTFwWcsFc6H5Efp+Wteu/+eCSMisdSZKKivIU="},{"file":"weights-94f431a215780768.bin","integrity":"sha256-lPQxohV4B2hWaT6OBYUnkB+FZJkCUou2Nqqg37iTins="},{"file":"weights-c94a4105aa67be2b.bin","integrity":"sha256-yUpBBapnvivPYwAWF9krNaQQsa3zVoUHdZsLXZh8DTw="},{"file":"weights-8a72a4e2ebb7b9b1.bin","integrity":"sha256-inKk4uu3ubHEoItqlVn+81PQfxbj3WxHhKastC75NFk="},{"file":"weights-8729ee5735f38165.bin","integrity":"sha256-hynuVzXzgWUjnKzG4x2A5HMrkauKirRVHyxvRrv+y8k="},{"file":"weights-64604863c8afec6e.bin","integrity":"sha256-ZGBIY8iv7G5rOCyhCrP4bDZBoirRPo1UUXAGGel5dTM="},{"file":"weights-3900fc4b4c38c8b3.bin","integrity":"sha256-OQD8S0w4yLM4iSeEZmRKJPjYcpbald/8LESsOOqmtzk="},{"file":"weights-dd3f526decbe08d1.bin","integrity":"sha256-3T9Sbey+CNHshyBU+vvUKzqc5lUEQAad+X0eu7SWCHo="},{"file":"weights-4384138bd2568954.bin","integrity":"sha256-Q4QTi9JWiVQ1EW1Y0MGXcJplTqSPjjoOA8w/rnXY9cg="},{"file":"weights-fb7bebcc84f4bde8.bin","integrity":"sha256-+3vrzIT0vehToqkeWEp15EuAwv4yEbIsft/s66beypw="},{"file":"weights-e7cb9e137b39b6c1.bin","integrity":"sha256-58ueE3s5tsEO7HXaGdWRD0mHjn7lHSmBsFfGJltz+AA="},{"file":"weights-b88af48210e0b699.bin","integrity":"sha256-uIr0ghDgtpkkc8hSTSI8iB6XRMaDUICy4yLkwz+MqtY="},{"file":"weights-756253d78ec57db9.bin","integrity":"sha256-dWJT147FfbmQL86rBccCnSNtiNifkzsQ3h+zUQhPPH0="},{"file":"weights-94baff2908405d76.bin","integrity":"sha256-lLr/KQhAXXYESicosnm+3KhJGplcGXWZCFk9ruo+Bow="},{"file":"weights-693b72afbc4b6056.bin","integrity":"sha256-aTtyr7xLYFaNqsp0z6jQqZQmfc4mFQWflkdTV56gTWs="}];
+const modelParts=[{"file":"weights-b45313714a11edb5.bin","integrity":"sha256-tFMTcUoR7bUeJWVJXSouz/dbiOBGu+sYckxWnIQmB00=","bytes":4194304},{"file":"weights-580905d841185e1a.bin","integrity":"sha256-WAkF2EEYXhpfWikckEC0wYWJjPGI3xpFqnmOKMJVUZ4=","bytes":4194304},{"file":"weights-bcc77221f04648e9.bin","integrity":"sha256-vMdyIfBGSOlkYkhuJs5f1nt1EpXadDIU0gW9vceinQM=","bytes":4194304},{"file":"weights-10b77ebdbbf50f36.bin","integrity":"sha256-ELd+vbv1DzYcWu5U47FeNwk59TKkNMzR7GOrtTW97co=","bytes":4194304},{"file":"weights-98c2fe6c979d101a.bin","integrity":"sha256-mML+bJedEBpBuWRmhFhLGpKvht+ZwXV89iciNxadnbI=","bytes":4194304},{"file":"weights-f0cf2e0fa108d5c7.bin","integrity":"sha256-8M8uD6EI1ccx9BIxcZLud0QPwq4B3OiQgBFCoNb/JDc=","bytes":4194304},{"file":"weights-ceb9db23876c4fe3.bin","integrity":"sha256-zrnbI4dsT+Oyo6jjtyvBDaJV7qfBDE7a7jtBeVs7YH8=","bytes":4194304},{"file":"weights-d66d37b898531705.bin","integrity":"sha256-1m03uJhTFwWcsFc6H5Efp+Wteu/+eCSMisdSZKKivIU=","bytes":4194304},{"file":"weights-94f431a215780768.bin","integrity":"sha256-lPQxohV4B2hWaT6OBYUnkB+FZJkCUou2Nqqg37iTins=","bytes":4194304},{"file":"weights-c94a4105aa67be2b.bin","integrity":"sha256-yUpBBapnvivPYwAWF9krNaQQsa3zVoUHdZsLXZh8DTw=","bytes":4194304},{"file":"weights-8a72a4e2ebb7b9b1.bin","integrity":"sha256-inKk4uu3ubHEoItqlVn+81PQfxbj3WxHhKastC75NFk=","bytes":4194304},{"file":"weights-8729ee5735f38165.bin","integrity":"sha256-hynuVzXzgWUjnKzG4x2A5HMrkauKirRVHyxvRrv+y8k=","bytes":4194304},{"file":"weights-64604863c8afec6e.bin","integrity":"sha256-ZGBIY8iv7G5rOCyhCrP4bDZBoirRPo1UUXAGGel5dTM=","bytes":4194304},{"file":"weights-3900fc4b4c38c8b3.bin","integrity":"sha256-OQD8S0w4yLM4iSeEZmRKJPjYcpbald/8LESsOOqmtzk=","bytes":4194304},{"file":"weights-dd3f526decbe08d1.bin","integrity":"sha256-3T9Sbey+CNHshyBU+vvUKzqc5lUEQAad+X0eu7SWCHo=","bytes":4194304},{"file":"weights-4384138bd2568954.bin","integrity":"sha256-Q4QTi9JWiVQ1EW1Y0MGXcJplTqSPjjoOA8w/rnXY9cg=","bytes":4194304},{"file":"weights-fb7bebcc84f4bde8.bin","integrity":"sha256-+3vrzIT0vehToqkeWEp15EuAwv4yEbIsft/s66beypw=","bytes":4194304},{"file":"weights-e7cb9e137b39b6c1.bin","integrity":"sha256-58ueE3s5tsEO7HXaGdWRD0mHjn7lHSmBsFfGJltz+AA=","bytes":4194304},{"file":"weights-b88af48210e0b699.bin","integrity":"sha256-uIr0ghDgtpkkc8hSTSI8iB6XRMaDUICy4yLkwz+MqtY=","bytes":4194304},{"file":"weights-756253d78ec57db9.bin","integrity":"sha256-dWJT147FfbmQL86rBccCnSNtiNifkzsQ3h+zUQhPPH0=","bytes":4194304},{"file":"weights-94baff2908405d76.bin","integrity":"sha256-lLr/KQhAXXYESicosnm+3KhJGplcGXWZCFk9ruo+Bow=","bytes":4194304},{"file":"weights-693b72afbc4b6056.bin","integrity":"sha256-aTtyr7xLYFaNqsp0z6jQqZQmfc4mFQWflkdTV56gTWs=","bytes":60727}];
 // Общая модель для двух версий на одном домене. В кэш попадают только
 // статические блоки весов. При подготовке не собираем модель в памяти.
-async function fetchWeights(background=false,signal){
+async function fetchWeights(background=false,signal,onProgress){
   let cache
   const previous=new Map()
   try{
@@ -245,7 +257,8 @@ async function fetchWeights(background=false,signal){
     }
   }catch{}
   const blocks=[]
-  let next=0
+  let next=0,received=0
+  const total=modelParts.reduce((sum,part)=>sum+part.bytes,0)
   async function loadPart({file,integrity}){
     const url=new URL(file,location.href)
     if(cache&&previous.has(file)){
@@ -276,7 +289,11 @@ async function fetchWeights(background=false,signal){
     while(next<modelParts.length&&!signal?.aborted){
       const i=next++
       const part=await loadPart(modelParts[i])
-      if(!background)blocks[i]=part
+      if(!background){
+        blocks[i]=part
+        received+=part.size
+        onProgress?.(received/total)
+      }
     }
   }
   await Promise.all(Array.from({length:background?4:5},download))

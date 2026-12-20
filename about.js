@@ -1,11 +1,11 @@
-// Физика получает импульсы от мыши. На сенсорном экране сохраняем
-// короткое касание и не перехватываем прокрутку страницы.
+// Горизонтальным движением пальца можно трясти шар. Вертикальный
+// жест остаётся браузеру для прокрутки страницы.
 function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},activity=()=>{}}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let hold=null,sample=null,lastImpulse=-Infinity
   const measure=e=>({x:e.clientX,y:e.clientY,time:e.timeStamp})
   function grip(){
-    if(!hold||hold.gripped||hold.touch||reduced.matches||!model())return
+    if(!hold||hold.gripped||reduced.matches||!model())return
     hold.gripped=true
     model().shake({grip:true})
   }
@@ -29,18 +29,19 @@ function bindGlobeControls(el,{enabled,model,tap,press=()=>{},release=()=>{},act
     sample=measure(e)
     lastImpulse=-Infinity
     hold={...sample,id:e.pointerId,moved:false,touch:e.pointerType==='touch'}
-    hold.timer=setTimeout(grip,200)
+    if(!hold.touch)hold.timer=setTimeout(grip,200)
     press()
   })
   el.addEventListener('pointermove',e=>{
     if(!e.isPrimary||(!hold&&!enabled()))return
     if(hold){
       if(hold.id!==e.pointerId)return
+      if(hold.touch&&!hold.gripped&&Math.abs(e.clientY-hold.y)>Math.abs(e.clientX-hold.x))return
       if(Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>7)hold.moved=true
       if(!hold.moved)return
       grip()
     }else if(e.buttons||e.pointerType!=='mouse')return
-    if(reduced.matches||e.pointerType==='touch'||!model())return
+    if(reduced.matches||!model())return
     if(!sample){sample=measure(e);return}
     if(e.timeStamp-lastImpulse<55)return
     const dt=e.timeStamp-sample.time
