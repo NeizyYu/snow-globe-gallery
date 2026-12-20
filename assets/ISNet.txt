@@ -1,0 +1,6 @@
+IS-Net general use (DIS), Xuebin Qin et al.
+https://github.com/xuebinqin/DIS
+ONNX FP16 conversion by Ko033, with auxiliary graph outputs removed
+https://huggingface.co/Ko033/isnet-general-use-onnx
+SHA-256 0857167263ad816d67c26852b99c2861e46a86c9a889527061a5eb2a6f90d32c
+Apache License 2.0, see LICENSE-u2net.txt.

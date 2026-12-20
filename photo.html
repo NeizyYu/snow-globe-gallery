@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none';">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Фото | Снежный шар</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="photo.css">
+<script defer src="interface.js"></script>
+<script defer src="photo.js"></script>
+<body class="editor">
+<div class="viewport">
+<main class="photo" data-state="upload">
+  <div class="back" aria-hidden="true"><picture class="sky"><img alt="" src="assets/8f15fbf6cf0dc7ca.png"></picture><picture class="light"><img alt="" src="assets/9b5a8c158eadee01.png"></picture><i></i><picture class="grain"><img alt="" src="assets/8f15fbf6cf0dc7ca.png"></picture></div>
+  <header class="desktop">
+    <a href="index.html" class="logo">СНЕЖНЫЙ ШАР</a>
+    <ol aria-label="Этапы создания открытки">
+      <li aria-current="step"><b>1</b>Фото</li>
+      <li><b>2</b>Шар</li>
+      <li><b>3</b>Открытка</li>
+      <li><b>4</b>Просмотр</li>
+    </ol>
+    <a href="index.html" class="home">← &nbsp; На главную</a>
+  </header>
+  <header class="mobile">
+    <button id="back" aria-label="Назад"><img src="assets/12a5fa6d4c2fba06.svg" alt=""></button>
+    <strong>Фото</strong><span>1 из 4</span>
+    <div class="segments" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </header>
+  <div class="stage"><div class="globe puppy"><picture class="mirror"><img alt="" src="assets/44f518f0e2dd0260.png"></picture><picture class="shadow"><source media="(max-aspect-ratio: 1/1)" srcset="assets/e93aaeaf5889d024.svg"><img alt="" src="assets/0bbe42ab3ae86ea6.svg"></picture><picture class="reflection"><source media="(max-aspect-ratio: 1/1)" srcset="assets/308b7324a449367a.svg"><img alt="" src="assets/aa05ebd8920cd702.svg"></picture><picture class="tint"><source media="(max-aspect-ratio: 1/1)" srcset="assets/cba76f13a3a1754a.svg"><img alt="" src="assets/a5bcce9011aba787.svg"></picture><picture class="base"><img alt="" src="assets/44f518f0e2dd0260.png"></picture><picture class="shade"><source media="(max-aspect-ratio: 1/1)" srcset="assets/0cbb909496c224cc.svg"><img alt="" src="assets/c2b360174a2dd481.svg"></picture><picture class="subject"><img alt="" src="assets/67910feb6f2c1c3e.png"></picture><picture class="glass"><img alt="" src="assets/2825bed9414f3d6f.png"></picture></div></div>
+  <button class="shake desktop" aria-label="Встряхнуть шар"><span>Встряхнуть<br> шар</span></button>
+  <div class="workspace" hidden>
+    <canvas width="1024" height="1024" aria-label="Фото для редактирования контура"></canvas>
+    <i class="brush" aria-hidden="true"></i>
+  </div>
+  <button id="discard" class="desktop" hidden>Вернуться без изменений</button>
+  <template id="samples"><div class="globe house"><picture class="mirror"><img alt="" src="assets/44f518f0e2dd0260.png"></picture><picture class="shadow"><source media="(max-aspect-ratio: 1/1)" srcset="assets/dcff9ee559afd740.svg"><img alt="" src="assets/5b8f99a1768dd064.svg"></picture><picture class="reflection"><source media="(max-aspect-ratio: 1/1)" srcset="assets/8e02628b3e36f8a6.svg"><img alt="" src="assets/db78944eb0466f5d.svg"></picture><picture class="tint"><source media="(max-aspect-ratio: 1/1)" srcset="assets/74bb87ede9fc8d02.svg"><img alt="" src="assets/9e046531c378a40d.svg"></picture><picture class="base"><img alt="" src="assets/44f518f0e2dd0260.png"></picture><picture class="shade"><source media="(max-aspect-ratio: 1/1)" srcset="assets/fd53be016540ca86.svg"><img alt="" src="assets/1e42f99b7ca9217a.svg"></picture><picture class="subject"><img alt="" src="assets/38f6f44cf6c182b8.png"></picture><picture class="glass"><img alt="" src="assets/2825bed9414f3d6f.png"></picture></div><div class="globe friends"><picture class="mirror"><img alt="" src="assets/44f518f0e2dd0260.png"></picture><picture class="shadow"><source media="(max-aspect-ratio: 1/1)" srcset="assets/dcff9ee559afd740.svg"><img alt="" src="assets/5b8f99a1768dd064.svg"></picture><picture class="reflection"><source media="(max-aspect-ratio: 1/1)" srcset="assets/8e02628b3e36f8a6.svg"><img alt="" src="assets/db78944eb0466f5d.svg"></picture><picture class="tint"><source media="(max-aspect-ratio: 1/1)" srcset="assets/74bb87ede9fc8d02.svg"><img alt="" src="assets/9e046531c378a40d.svg"></picture><picture class="base"><img alt="" src="assets/44f518f0e2dd0260.png"></picture><picture class="shade"><source media="(max-aspect-ratio: 1/1)" srcset="assets/fd53be016540ca86.svg"><img alt="" src="assets/1e42f99b7ca9217a.svg"></picture><picture class="subject"><img alt="" src="assets/cd8f46aa1a16dbb9.png"></picture><picture class="glass"><img alt="" src="assets/2825bed9414f3d6f.png"></picture></div><div class="globe puppy"><picture class="mirror"><img alt="" src="assets/44f518f0e2dd0260.png"></picture><picture class="shadow"><source media="(max-aspect-ratio: 1/1)" srcset="assets/0a1fcb1deab8c02f.svg"><img alt="" src="assets/0bbe42ab3ae86ea6.svg"></picture><picture class="reflection"><source media="(max-aspect-ratio: 1/1)" srcset="assets/079ea03be982d0dc.svg"><img alt="" src="assets/aa05ebd8920cd702.svg"></picture><picture class="tint"><source media="(max-aspect-ratio: 1/1)" srcset="assets/57c814b4ed12b52f.svg"><img alt="" src="assets/a5bcce9011aba787.svg"></picture><picture class="base"><img alt="" src="assets/44f518f0e2dd0260.png"></picture><picture class="shade"><source media="(max-aspect-ratio: 1/1)" srcset="assets/0833cf670b9dba65.svg"><img alt="" src="assets/c2b360174a2dd481.svg"></picture><picture class="subject"><img alt="" src="assets/67910feb6f2c1c3e.png"></picture><picture class="glass"><img alt="" src="assets/2825bed9414f3d6f.png"></picture></div></template>
+  <div id="print" hidden></div>
+  <div id="actions" hidden>
+    <button id="change" class="shake"><img class="mobile" alt="" src="assets/0cf0cfd2a8bf6c61.svg">Изменить</button>
+    <button id="snow" class="shake"><img class="mobile" alt="" src="assets/5c91a9c583499376.svg"><span>Встряхнуть<span class="desktop"><br> шар</span></span></button>
+  </div>
+  <section class="panel" aria-live="polite">
+    <div id="upload">
+      <h1>Загрузите фото</h1>
+      <div class="hint desktop">Выберите снимок или перетащите его в шар</div>
+      <div class="hint mobile">Выберите снимок из галереи<br>или сделайте фото на телефон.</div>
+      <div class="note">JPG, PNG или WebP до 25 МБ<span class="desktop"> &nbsp;·&nbsp; </span><span class="privacy">Фото остаётся на устройстве</span></div>
+      <button id="load" class="primary">Загрузить фото<span>→</span></button>
+    </div>
+    <div id="processing" hidden>
+      <h1>Убираем фон</h1>
+      <div class="hint">Обрабатываем <span class="desktop">фотографию</span><span class="mobile">фото</span> на вашем устройстве</div>
+      <div class="progress" role="progressbar" aria-label="Обработка"><i></i></div>
+      <button id="cancel">Отменить</button>
+    </div>
+    <div id="position" hidden>
+      <h1 class="desktop">Ваше фото</h1>
+      <div class="hint desktop">Перетащите фото внутри шара,<br>чтобы выбрать положение.</div>
+      <h1 class="mobile">Перетащите фото внутри шара</h1>
+      <label for="zoom">Масштаб</label>
+      <button id="reset"><img class="undo-icon desktop" alt="" src="assets/c799e5ef0a5cf7a0.svg">Сбросить</button>
+      <div class="zoom">
+        <button id="minus" class="desktop" aria-label="Уменьшить"><img src="assets/3411234901214426.svg" alt=""></button>
+        <input type="range" id="zoom" min="50" max="150" value="100">
+        <button id="plus" class="desktop" aria-label="Увеличить"><img src="assets/0a36677425ce3aab.svg" alt=""></button>
+        <output for="zoom" class="desktop">100%</output>
+      </div>
+      <button class="secondary" id="edit">Уточнить контур</button>
+      <button class="secondary" id="replace"><span class="upload-icon desktop"><img src="assets/f890471e67de0870.svg" alt=""><img src="assets/0e4910be66c1e024.svg" alt=""></span>Заменить фото</button>
+      <button class="primary" id="next">Следующий шаг<span>→</span></button>
+    </div>
+    <div id="contour" hidden>
+      <h1 class="desktop">Контур</h1>
+      <div class="hint desktop">Проведите кистью по фото, чтобы убрать<br>лишнее или вернуть часть снимка.</div>
+      <button class="secondary" id="erase" aria-pressed="true"><span class="desktop">Стереть</span><span class="mobile">Убрать</span></button>
+      <button class="secondary" id="restore" aria-pressed="false"><span class="desktop">Восстановить</span><span class="mobile">Вернуть</span></button>
+      <label for="size">Размер кисти</label><output for="size">32 px</output>
+      <input type="range" id="size" min="8" max="76" value="32">
+      <button id="undo"><img class="undo-icon desktop" alt="" src="assets/c799e5ef0a5cf7a0.svg">Отменить мазок</button>
+      <button class="primary" id="apply">Применить<span>→</span></button>
+    </div>
+    <div id="globe" hidden>
+  <h1 class="desktop">Шар</h1>
+  <div class="hint desktop">Выберите оформление</div>
+  <div class="mobile caption">Оформление шара <span id="baseName"></span></div>
+  <div id="bases"></div>
+  <div class="mobile tip">Коснитесь шара, чтобы пошёл снег</div>
+  <button class="primary" id="toCard">Следующий шаг<span>→</span></button>
+</div>
+<div id="card" hidden>
+  <h1 class="desktop">Открытка</h1>
+  <div id="tabs" class="mobile"><button>Дизайн</button><button>Текст</button><button>Формат</button></div>
+  <div class="caption designs"><span class="desktop">Дизайн</span><span id="designName"></span><span class="mobile" id="aspectName"></span></div>
+  <div class="designs" id="designs"></div>
+  <div class="caption desktop" id="textTitle">Текст открытки</div>
+  <div id="fields"></div>
+  <div id="textWarning" role="status" hidden><button type="button"></button></div>
+  <div class="caption ratios">Пропорции открытки <span id="pixels"></span></div>
+  <div class="ratios" id="ratios"><button>9:16</button><button>1:1</button><button>4:5</button><button>16:9</button></div>
+  <button class="primary" id="toPreview">Следующий шаг<span>→</span></button>
+</div>
+<div id="preview" hidden>
+  <div class="mobile tip">Выберите, как скачать открытку</div>
+  <div id="formats"><button aria-pressed="false">PNG</button><button aria-pressed="false">Видео</button></div>
+  <button class="primary" id="download" aria-live="polite" disabled>Скачать</button>
+  <div id="exportError" role="alert" hidden></div>
+</div>
+<div id="done" hidden>
+  <h1>Открытка готова!</h1>
+  <p class="desktop">Поделиться можно ссылкой на сайт. Ваше фото останется на устройстве.</p>
+  <p class="mobile">Поделитесь ссылкой на конструктор.<br>Ваше фото останется на устройстве.</p>
+  <button id="again" class="primary">Создать ещё одну открытку<span>→</span></button>
+  <button id="share" class="secondary">Поделиться инструментом</button>
+  <div id="files"></div>
+</div>
+
+  </section>
+</main>
+</div>
+<dialog id="shareDialog" aria-labelledby="shareTitle" aria-describedby="shareHint">
+  <h2 id="shareTitle"></h2>
+  <p id="shareHint" role="status"></p>
+  <input id="shareUrl" type="text" aria-label="Ссылка на сайт" readonly hidden>
+  <button id="copy" type="button">Поделиться ссылкой</button>
+  <form method="dialog"><button>Закрыть</button></form>
+</dialog>
+<input hidden type="file" id="pictureFile" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+<dialog id="photoError" aria-labelledby="errorTitle" aria-describedby="errorMessage">
+  <h2 id="errorTitle">Не удалось загрузить фото</h2>
+  <p id="errorMessage"></p>
+  <button id="manual" hidden>Уточнить контур вручную</button>
+  <button id="retry">Выбрать другое фото</button>
+  <form method="dialog"><button>Закрыть</button></form>
+</dialog>
+</body></html>
